@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+coverage/
+/tmp/
+license-server-plan.md
+jira-import.csv
+jira-import.json
+features-list.txt

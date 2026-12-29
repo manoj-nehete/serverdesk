@@ -1,0 +1,100 @@
+{
+  "admin": {
+    "listen": "127.0.0.1:2019"
+  },
+  "apps": {
+    "http": {
+      "servers": {
+        "serverdesk": {
+          "listen": [":80", ":443", ":2087", ":2083"],
+          "routes": [
+            {
+              "match": [{ "path": ["/api/*"] }],
+              "handle": [
+                {
+                  "handler": "reverse_proxy",
+                  "upstreams": [{ "dial": "127.0.0.1:3100" }]
+                }
+              ],
+              "terminal": true
+            },
+            {
+              "match": [{ "path": ["/pgadmin", "/pgadmin/*"] }],
+              "handle": [
+                {
+                  "handler": "reverse_proxy",
+                  "upstreams": [{ "dial": "127.0.0.1:5050" }],
+                  "headers": {
+                    "request": {
+                      "set": {
+                        "X-Script-Name": ["/pgadmin"]
+                      }
+                    }
+                  }
+                }
+              ],
+              "terminal": true
+            },
+            {
+              "handle": [
+                {
+                  "handler": "file_server",
+                  "root": "/opt/serverdesk/apps/web/dist"
+                }
+              ],
+              "terminal": true
+            }
+          ]
+        },
+        "webmail": {
+          "listen": [":2096"],
+          "routes": [
+            {
+              "handle": [
+                {
+                  "handler": "reverse_proxy",
+                  "upstreams": [{ "dial": "127.0.0.1:8088" }]
+                }
+              ],
+              "terminal": true
+            }
+          ]
+        },
+        "pgadmin": {
+          "listen": [":8443"],
+          "routes": [
+            {
+              "match": [{ "path": ["/"] }],
+              "handle": [
+                {
+                  "handler": "static_response",
+                  "status_code": 302,
+                  "headers": {
+                    "Location": ["/pgadmin/"]
+                  }
+                }
+              ],
+              "terminal": true
+            },
+            {
+              "handle": [
+                {
+                  "handler": "reverse_proxy",
+                  "upstreams": [{ "dial": "127.0.0.1:5050" }],
+                  "headers": {
+                    "request": {
+                      "set": {
+                        "X-Script-Name": ["/pgadmin"]
+                      }
+                    }
+                  }
+                }
+              ],
+              "terminal": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}
